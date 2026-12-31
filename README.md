@@ -1,7 +1,65 @@
 # V90 car health
 
-A read-only car health app for a Volvo Sensus head unit (IHU 3.2). Early work: the scoring logic runs and is tested on a PC. There is nothing to install in a car yet.
+A read-only car health app for the center screen of a Volvo V90 Cross Country with a Sensus head unit (IHU 3.2). It is meant to show what needs attention, how urgent it is, and what to check first, in plain language.
 
-Open `docs/prototype.html` to try the layout. Run `npm test` for the logic tests (Node 20 or later).
+> [!CAUTION]
+> This is an early, unofficial project. **There is nothing to install in a car yet, and none of it has been tried in one.** Unofficial software can damage a head unit.
 
-Not affiliated with Volvo or SPARQ. Unofficial software can damage a head unit.
+## Status
+
+| Part | State |
+|---|---|
+| Scoring and diagnosis logic | Done, with automated tests on a computer |
+| Screen layout | A clickable prototype with sample data |
+| App for the head unit | In progress, simulator first |
+| Real readings from the car | Not started |
+| Fault codes through an OBD-II adapter | Not started |
+
+## What it will show
+
+- **Health:** the car from above, tire pressures, the state of each system, and an overall score
+- **Issues:** each problem with its urgency, likely causes, and what to check first
+- **Score:** what took points off, and what was not checked
+- **Log:** recent scans and events
+
+Tires and doors are planned to come from the head unit itself. Fault codes are expected to need a separate OBD-II adapter, so without one the app gives no score.
+
+## How the score works
+
+The score starts at 100, and each issue takes points off. A few rules keep it honest:
+
+- A system that was not read says "Not checked". It is never shown as healthy.
+- A tire reading of 0 counts as no reading, not as a flat tire.
+- Without fault code data there is no score at all.
+- A code the app does not know is still reported.
+
+The logic can explain three codes so far: P0111, P0302 and P0562. The point values and the low tire limit are first guesses. The score is a guide, not a mechanic's inspection.
+
+## Safety limits
+
+- It only reads. It does not clear codes, change settings, or write to the car's modules.
+- It does not start with the car or run in the background.
+- It keeps the VIN, position, and passwords out of its logs.
+- Each version has to pass its tests before it goes in the car, and is first tried while parked.
+
+## Try it on a computer
+
+You need [Node.js](https://nodejs.org) 20 or later for the tests. There are no packages to install.
+
+    git clone https://github.com/elevenray/v90-car-health.git
+    cd v90-car-health
+    npm test
+
+To see the layout, open `docs/prototype.html` in a browser and pick a scenario.
+
+## What is in here
+
+| Path | Contents |
+|---|---|
+| `src/Health.js` | Scoring and diagnosis |
+| `tests/` | Tests for that logic |
+| `docs/prototype.html` | The clickable layout |
+| `docs/PLAN.md` | The milestones and open questions |
+| `docs/FACTS.md` | What is known about the head unit, with sources |
+
+Not affiliated with or endorsed by Volvo.
