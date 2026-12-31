@@ -1,0 +1,16 @@
+# The logic tests, then the app built and run in the simulator by the kit's own workflow, at the commit that kit/ is pinned to.
+# It needs no secrets and publishes nothing. When the pin moves, change the commit below too.
+name: Tests
+on:
+  push: { branches: ["**"] }      # every branch, so a pull request shows the result too
+  workflow_dispatch:
+permissions: { contents: read }
+jobs:
+  logic:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - run: node --version && npm test
+  app:
+    uses: AYastrebov/sensus-kit/.github/workflows/app.yml@ca5ad94dd19e56bf5372524adea707052bdc9662
