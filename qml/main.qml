@@ -20,6 +20,11 @@ Item {
     property int full: 0
     signal wantsFullScreen()
 
+    // The unit's climate controls begin at 912, and its status bar ends at 56: docs/FACTS.md. The unit gives a place between them.
+    // Should it ever give a larger one, the page still draws nothing and takes no touch there.
+    property int roomTop: Math.max(placeY, 56)
+    property int roomHeight: Math.max(0, Math.min(placeY + placeHeight, 912) - roomTop)
+
     // Nothing is read from the car yet: every page says "Sample data"
     property int scenario: 0
     property var sample: Samples.SAMPLES[scenario]
@@ -60,8 +65,8 @@ Item {
     }
 
     Rectangle {
-        x: root.placeX; y: root.placeY
-        width: root.placeWidth; height: root.placeHeight
+        x: root.placeX; y: root.roomTop
+        width: root.placeWidth; height: root.roomHeight
         color: "#08262a"
         clip: true
 

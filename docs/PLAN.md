@@ -17,7 +17,7 @@ Add a page, "What this car gives", with each source's state and raw values.
 Done when a missing, odd-sized or crashing source shows "Not checked" in the simulator and the app stays open.
 
 **4. First car test, parked, 10 minutes.**
-Ray compares each tire with the car's own display and opens each door in turn. Fix the corner order from that. Then watch for blackouts for a week.
+Ray first looks that the climate controls stay visible and still work in full screen. Then Ray compares each tire with the car's own display and opens each door in turn. Fix the corner order from that. Then watch for blackouts for a week.
 
 **5. Fault codes through an adapter.**
 Start on a laptop with a read-only OBD-II reader and no car app. Watch for side effects such as remote start staying off. Then design how the readings reach the tile.

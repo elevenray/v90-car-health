@@ -57,6 +57,19 @@ def page():
         QTest.mouseClick(p.view, Qt.LeftButton, Qt.NoModifier, QPoint(int(c.x()), int(c.y())))
         p.app.processEvents()
 
+    def clear(where, im):
+        """the unit's own bars are left alone: the status bar above 56 and the climate controls from 912, in the picture and for touches"""
+        x, w = p.get('placeX'), p.get('placeWidth')
+        for at in range(x + 2, x + w, 40):
+            for y in (0, 55, 912, 960, 1023): p.expect(f'{where}: the unit\'s bar at {at},{y}', im.pixelColor(at, y).name(), '#4060a0')
+        p.expect(f'{where}: the page reaches the climate controls', im.pixelColor(x + 100, 911).name() != '#4060a0', True)
+        for i in shown():
+            if i.metaObject().className().startswith('QQuickMouseArea'):
+                r, up = i.mapRectToScene(QRectF(0, 0, i.width(), i.height())), i
+                while up := up.parentItem():        # what clips, clips touches too
+                    if up.clip(): r = r.intersected(up.mapRectToScene(QRectF(0, 0, up.width(), up.height())))
+                if r.top() < 56 or r.bottom() > 912: p.bad.append(f'{where}: a touch area from {r.top()} to {r.bottom()}')
+
     def look(where, picture, *want):
         """these texts are there, none is cut, and none leaves the app's place at the sides, or at the foot unless it scrolls"""
         have = texts()
@@ -82,7 +95,8 @@ def page():
         p.expect('the sample', named('sampleName').property('text'), f'Sample data: {name}')
         tap('tab Health')
         im = look(f'{name}, Health', f'{n + 1}-{s}-1-health', title, second, score, 'Adapter not connected' if name == 'No adapter' else 'Scan again')
-        p.outside(im, (4, 600), (300, 50), (300, 920))
+        p.outside(im, (4, 600))
+        clear(f'{name}, Health', im)
         p.expect(f'{name}: tires', [named(f'tire{i}').property('text') for i in range(4)], tires)
         below = lambda n: named(n).mapToScene(named(n).boundingRect().bottomLeft()).y()
         p.expect(f'{name}: the button is below the last system', below('system Airbags') <= named('scan').mapToScene(named('scan').boundingRect().topLeft()).y(), True)
@@ -107,6 +121,11 @@ def page():
     p.wait(1700); p.expect('it has read', named('scanText').property('text'), 'Scan again')
     p.set('scenario', 4); tap('scan'); p.expect('no scan without the adapter', p.get('busy'), False)
 
+    # a place that is too large, as if the unit gave the whole screen
+    p.set('scenario', 0); p.place(0, 0, 768, 1024, 1)
+    for t in ('Health', 'Issues', 'Score', 'Log'): tap(f'tab {t}'); clear(f'the whole screen, {t}', p.shot(f'whole-{t.lower()}'))
+    p.place(10, 56, 748, 856, 1)
+
     # a long page can be scrolled to its end, and another tab begins at its top
     p.set('scenario', 0); tap('tab Issues')
     long = named('scroll')
@@ -129,4 +148,7 @@ def page():
 results = app.together({'words': app.words})
 results.update(app.usual())
 if not app.only or 'page' in app.only: results['page'] = page()     # last and here: Qt wants the first thread
+if os.environ.get('GITHUB_ACTIONS'):       # so that the reasons can be read on the run's page, not only in its log
+    for name, bad in results.items():
+        for b in bad[:8]: print(f'::error title={name}::{b}'.replace('\n', ' '))
 app.report(results)
