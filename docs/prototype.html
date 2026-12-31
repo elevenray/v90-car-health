@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>V90 car health</title>
+<meta name="claude:search" content="A clickable prototype of a car health app for a car's portrait center screen. Pick a scenario, see a score out of 100, tap a system on a top-down drawing of a wagon, read what a fault code means, and see why the score is what it is. Deep petrol green with orange. Also known as a vehicle diagnostics dashboard or OBD scanner mock-up.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap">
+<style>
+:root{--bg:#0d3338;--deep:#08262a;--lift:#17474d;--line:#2b5d63;--ink:#f3f8f6;--soft:#a9c6c6;--hot:#ff7a3d;--bad:#ff5a5f;--ok:#7fe0b2;--off:#7d9b9d}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);color-scheme:dark;font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,p{margin:0}h2{font-size:26px;line-height:1.15;font-weight:600}h3{font-size:18px;font-weight:600}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;min-height:44px;text-align:left}
+button:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+.soft{color:var(--soft)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+main{max-width:640px;margin:auto;padding:20px 16px 40px}
+.pick{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 16px}
+.pick button{padding:0 14px;border-radius:22px;background:var(--lift);font-size:15px}
+.pick button[aria-pressed=true]{background:var(--ink);color:var(--deep);font-weight:600}
+#unit{background:var(--deep);border-radius:22px;overflow:hidden;box-shadow:0 0 0 8px #051a1d,0 24px 50px #0006}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 20px;font-size:15px}
+.top b{font-weight:600}
+#view{padding:4px 20px 22px;min-height:620px}
+#tabs{display:grid;grid-template-columns:repeat(4,1fr);background:#051a1d}
+#tabs button{min-height:64px;text-align:center;color:var(--soft);font-weight:500}
+#tabs button[aria-selected=true]{color:var(--ink);box-shadow:inset 0 4px var(--hot)}
+.head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px}
+.score{flex:none;font-size:clamp(76px,20vw,92px);line-height:.9;font-weight:600;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+svg{display:block;width:100%;height:auto}
+.hit{cursor:pointer}
+.sys{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:22px}
+.sys button{display:flex;justify-content:space-between;align-items:center;gap:8px;border-bottom:1px solid var(--line);padding:6px 0;min-height:48px}
+.sys span{font-size:14px;text-align:right}
+.ok{color:var(--ok)}.warn{color:var(--hot)}.bad{color:var(--bad)}.off{color:var(--off)}
+.go{display:block;width:100%;margin-top:18px;min-height:56px;border-radius:14px;background:var(--hot);color:#231005;font-weight:700;text-align:center}
+.go:disabled{background:var(--lift);color:var(--soft)}
+.issue{background:var(--lift);border-radius:16px;padding:18px;margin-top:16px;display:grid;gap:14px}
+.issue ul,.issue ol{margin:4px 0 0;padding-left:20px}
+.row{display:flex;justify-content:space-between;gap:14px;border-bottom:1px solid var(--line);padding:13px 0}
+.row b{font-weight:600;white-space:nowrap}
+.note{font-size:14px;color:var(--soft);margin-top:16px}
+.sys span{white-space:nowrap}
+@media(max-width:480px){.sys{grid-template-columns:minmax(0,1fr)}}
+</style>
+<main>
+<h1 style="font-size:32px;line-height:1.05;font-weight:700">V90 car health</h1>
+<p class="soft" style="margin-top:6px">Try a scenario, then use the screen like you would in the car.</p>
+<div class="pick" id="pick" role="group" aria-label="Scenario"></div>
+<section id="unit" aria-label="Car screen">
+<div class="top"><b>V90 Cross Country</b><span id="link"></span></div>
+<div id="view" aria-live="polite"></div>
+<div id="tabs" role="tablist"></div>
+</section>
+<p class="note" id="src"></p>
+</main>
+<script>{
+const $=i=>document.getElementById(i);
+// Codes the app can explain. d = points off the score.
+const CODES={
+P0111:{sys:'Engine',lvl:'warn',d:12,name:'Intake air temperature reading looks wrong',urg:'Check soon. Usually fine to keep driving if the car runs normally.',
+ mean:'The engine computer gets a signal from the intake air temperature sensor, but the value does not make sense next to its other readings.',
+ cause:['Worn or dirty intake air temperature sensor','Loose or corroded sensor connector','Clogged air filter or an intake leak'],
+ todo:['Look at the air filter and the intake hoses','After a cold night, compare intake, coolant and outside temperature. They should be close','If intake is the odd one out, check its connector, then the sensor'],
+ ev:[['Intake air, cold start','97 °F'],['Outside air','58 °F'],['Coolant, cold start','60 °F']]},
+P0302:{sys:'Ignition',lvl:'bad',d:40,name:'Cylinder 2 is misfiring',urg:'If the engine light is flashing, stop driving. Unburned fuel can ruin the catalytic converter.',
+ mean:'Cylinder 2 is not burning its fuel properly on some strokes.',
+ cause:['Worn spark plug','Failing ignition coil','Fuel injector or compression problem'],
+ todo:['Swap the coil from cylinder 2 with another cylinder','Scan again. If the code follows the coil, replace the coil','If not, check the spark plug next'],
+ ev:[['Misfires, cylinder 2','148'],['Misfires, other cylinders','0 to 2'],['Engine at idle','Rough']]},
+P0562:{sys:'Battery',lvl:'warn',d:18,name:'System voltage is low',urg:'Check this week. The car may not start.',
+ mean:'The engine computer has seen less voltage than it needs.',
+ cause:['Aging battery','Battery drained while parked','Charging fault or poor cable connection'],
+ todo:['Have the battery load tested','Check the voltage with the engine running','If it does not rise, have the charging system checked'],
+ ev:[['Engine off','11.7 V'],['Engine running','14.1 V'],['Lowest while cranking','8.9 V']]}};
+const S=[
+{n:'Your scan',codes:['P0111'],psi:[36,36,35,35],fuel:47,volt:'12.5 V',ad:1},
+{n:'Low tire',codes:[],psi:[36,27,35,35],fuel:47,volt:'12.5 V',ad:1},
+{n:'Weak battery',codes:['P0562'],psi:[36,36,35,35],fuel:31,volt:'11.7 V',ad:1},
+{n:'Misfire',codes:['P0302'],psi:[36,36,35,35],fuel:62,volt:'12.5 V',ad:1},
+{n:'No adapter',codes:[],psi:[36,36,35,35],fuel:47,volt:'',ad:0}];
+const T=['Health','Issues','Score','Log'],W=['Front left','Front right','Rear left','Rear right'],LOW=33;
+const LV={ok:'No faults',warn:'Check soon',bad:'Act now',off:'Not checked'},COL={ok:'#7fe0b2',warn:'#ff7a3d',bad:'#ff5a5f',off:'#7d9b9d'};
+let s=S[0],tab=0,busy=0;
+const lowT=()=>s.psi.map((p,i)=>[p,i]).filter(x=>x[0]<LOW);
+function systems(){
+ const o={};for(const n of['Engine','Ignition','Fuel system','Battery','Exhaust'])o[n]=s.ad?'ok':'off';
+ o.Tires=lowT().length?'warn':'ok';o.Doors='ok';
+ for(const n of['Transmission','Brakes and ABS','Airbags'])o[n]='off';
+ for(const c of s.codes)o[CODES[c].sys]=CODES[c].lvl;return o}
+function parts(){const p=s.codes.map(c=>[c+', '+CODES[c].name.toLowerCase(),CODES[c].d]);
+ for(const[q,i]of lowT())p.push([W[i]+' tire at '+q+' psi',10]);return p}
+const score=()=>s.ad?100-parts().reduce((a,p)=>a+p[1],0):null;
+const worst=()=>{const v=Object.values(systems());return v.includes('bad')?'bad':v.includes('warn')?'warn':s.ad?'ok':'off'};
+function car(o){
+ const t=(x,y,i,a)=>{const l=s.psi[i]<LOW,tx=a=='end'?x-12:x+38;
+  return `<rect x="${x}" y="${y}" width="26" height="62" rx="8" fill="${l?COL.warn:'#04161a'}"/><text x="${tx}" y="${y+30}" text-anchor="${a}" font-size="25" font-weight="600" fill="${l?COL.warn:'#f3f8f6'}">${s.psi[i]}</text><text x="${tx}" y="${y+50}" text-anchor="${a}" font-size="15" fill="#a9c6c6">psi</text>`};
+ const e=['Engine','Ignition','Battery'].map(k=>o[k]),ec=COL[e.includes('bad')?'bad':e.includes('warn')?'warn':e[0]];
+ return `<svg viewBox="0 0 560 400" role="img" aria-label="The car from above with tire pressures. The engine bay is colored by its status.">
+<defs><linearGradient id="g" x1="0" x2="1"><stop offset="0" stop-color="#f4f7f5"/><stop offset=".62" stop-color="#dbe5e3"/><stop offset="1" stop-color="#a9bdbd"/></linearGradient>
+<linearGradient id="w" x1="0" x2="1" y2="1"><stop offset="0" stop-color="#2d6067"/><stop offset="1" stop-color="#0b2b30"/></linearGradient></defs>
+<ellipse cx="292" cy="206" rx="104" ry="190" fill="#041a1d"/>
+${t(182,72,0,'end')}${t(352,72,1,'start')}${t(182,276,2,'end')}${t(352,276,3,'start')}
+<path d="M280 10C322 10 350 22 356 56C361 90 360 120 360 200C360 290 361 330 354 364C349 386 322 392 280 392C238 392 211 386 206 364C199 330 200 290 200 200C200 120 199 90 204 56C210 22 238 10 280 10Z" fill="url(#g)"/>
+<path d="M200 150l-16-7q-7 9 1 15l15 4zM360 150l16-7q7 9-1 15l-15 4z" fill="#dbe5e3"/>
+<path d="M222 132Q280 106 338 132L327 172Q280 157 233 172Z" fill="url(#w)"/>
+<path d="M233 174Q280 160 327 174L329 338Q280 348 231 338Z" fill="#c9d6d4"/>
+<rect x="243" y="184" width="74" height="112" rx="10" fill="url(#w)"/>
+<path d="M219 142L229 178L227 330L213 346Q209 240 219 142ZM341 142L331 178L333 330L347 346Q351 240 341 142Z" fill="#12383d"/>
+<path d="M231 344Q280 354 329 344L336 372Q280 384 224 372Z" fill="url(#w)"/>
+<path d="M208 40Q216 24 236 19L240 27Q222 32 213 46ZM352 40Q344 24 324 19L320 27Q338 32 347 46Z" fill="#fff"/>
+<path d="M205 352l10 0 4 26-9-7zM355 352l-10 0-4 26 9-7z" fill="#e2474c"/>
+<path d="M234 40V118M326 40V118" stroke="#a9bdbd" stroke-width="2"/>
+<g class="hit" data-tab="1"><rect x="243" y="42" width="74" height="64" rx="14" fill="${ec}"/><g fill="none" stroke="#08262a" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><path d="M262 66h8v-7h18v7h8l7 7v16h-34l-7-7zM255 70v14M279 59v-6M273 53h12"/></g></g>
+</svg>`}
+const V=[
+()=>{const o=systems(),n=score(),w=worst();return `<div class="head"><div><h2>${{ok:'Nothing needs attention',warn:'One thing to check',bad:'Act on this now',off:'Engine not checked'}[w]}</h2><p class="soft">${n==null?'Plug in the adapter to get a score':Object.values(o).filter(v=>v!='off').length+' of '+Object.keys(o).length+' systems checked'}</p></div><div class="score ${w}">${n??'–'}</div></div>
+${car(o)}<div class="sys">${Object.entries(o).map(([k,v])=>`<button data-tab="${v=='warn'||v=='bad'?1:2}">${k}<span class="${v}">${k=='Tires'&&v=='ok'?'Normal':k=='Doors'?'Closed':LV[v]}</span></button>`).join('')}</div>
+<button class="go" id="scan" ${busy||!s.ad?'disabled':''}>${busy?'Reading the car…':s.ad?'Scan again':'Adapter not connected'}</button>`},
+()=>{const l=lowT(),b=s.codes.map(c=>{const x=CODES[c];return `<article class="issue"><div><p class="${x.lvl}" style="font-weight:600">${c} · ${x.sys}</p><h2>${x.name}</h2></div><p style="font-weight:600">${x.urg}</p><p>${x.mean}</p>
+<div><h3>Readings behind it</h3>${x.ev.map(r=>`<div class="row"><span>${r[0]}</span><b>${r[1]}</b></div>`).join('')}<p class="soft" style="font-size:14px;margin-top:8px">Sample readings</p></div>
+<div><h3>Likely causes</h3><ul>${x.cause.map(i=>`<li>${i}</li>`).join('')}</ul></div><div><h3>What to check first</h3><ol>${x.todo.map(i=>`<li>${i}</li>`).join('')}</ol></div></article>`}).join('')+l.map(([p,i])=>`<article class="issue"><div><p class="warn" style="font-weight:600">Tires</p><h2>${W[i]} tire is low</h2></div><div class="row"><span>Now</span><b>${p} psi</b></div><p>Fill it to the pressure on the driver's door sticker, then check again tomorrow. If it drops again, look for a puncture.</p></article>`).join('');
+return b||`<h2>${s.ad?'No issues found':'Fault codes not read'}</h2><p class="soft" style="margin-top:8px">${s.ad?'This covers only the systems that were checked.':'The car screen alone can show tires, doors and fuel. Fault codes need the adapter.'}</p>`},
+()=>{const p=parts(),n=score(),o=Object.entries(systems()).filter(x=>x[1]=='off').map(x=>x[0]);return `<div class="head"><h2>${n==null?'No score without engine data':'Why the score is '+n}</h2><div class="score ${worst()}">${n??'–'}</div></div>
+${n==null?'':`<div style="margin-top:14px"><div class="row"><span>Starting score</span><b>100</b></div>${p.map(x=>`<div class="row"><span>${x[0]}</span><b class="warn">−${x[1]}</b></div>`).join('')||'<div class="row"><span>Nothing taken off</span><b>0</b></div>'}</div>`}
+<h3 style="margin-top:26px">Not checked</h3><p style="margin-top:4px">${o.join(', ')}</p><p class="soft" style="margin-top:8px">These never count as healthy. A basic adapter can't read most of them on this car.</p>`},
+()=>`<h2>Car log</h2><div style="margin-top:12px">${[['Today, 2:18 PM',s.ad?(s.codes[0]?'Scan found '+s.codes[0]:'Scan found no codes'):'Adapter not found'],['Today, 1:51 PM','Center screen working again'],['Today, 1:19 PM','Center screen went black']].map(r=>`<div class="row"><span>${r[1]}</span><span class="soft">${r[0]}</span></div>`).join('')}</div>
+<h3 style="margin-top:26px">Right now</h3><div class="row"><span>Fuel</span><b>${s.fuel}%</b></div><div class="row"><span>Battery, engine off</span><b>${s.volt||'Not checked'}</b></div><div class="row"><span>Mileage</span><b>74,951 mi</b></div>`];
+function draw(){
+ $('pick').innerHTML=S.map((x,i)=>`<button data-s="${i}" aria-pressed="${x==s}">${x.n}</button>`).join('');
+ $('tabs').innerHTML=T.map((x,i)=>`<button role="tab" data-tab="${i}" aria-selected="${i==tab}">${x}</button>`).join('');
+ $('link').innerHTML=s.ad?'<span class="ok">Adapter connected</span>':'<span class="off">No adapter</span>';
+ $('view').innerHTML=V[tab]();
+ $('src').textContent=s==S[0]?'Fuel, mileage and code P0111 come from your SPARQ screenshots. Tire pressures, voltage and temperatures are samples. The score uses this app\'s own rules, so it differs from SPARQ\'s 83.':'This scenario is made up to show how the app would react.'}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-s],[data-tab],#scan');if(!b||b.disabled)return;
+ if(b.id=='scan'){busy=1;draw();setTimeout(()=>{busy=0;draw()},1400);return}
+ if(b.dataset.s){s=S[b.dataset.s];tab=0;busy=0}else tab=+b.dataset.tab;draw()});
+draw();
+}</script></body></html>
