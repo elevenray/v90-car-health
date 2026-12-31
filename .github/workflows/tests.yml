@@ -2,8 +2,7 @@
 # It needs no secrets and publishes nothing. When the pin moves, change the commit below too.
 name: Tests
 on:
-  push: { branches: [master] }
-  pull_request:
+  push: { branches: ["**"] }      # every branch, so a pull request shows the result too
   workflow_dispatch:
 permissions: { contents: read }
 jobs:
