@@ -17,4 +17,4 @@ These projects change almost daily. Check again before relying on a line here.
 ## Ray's car
 - IHU 3.2 (Ray's word), wired CarPlay, Homebrew installed Dec 31, 2026.
 - The center screen went black once that day and came back. It had also happened on an earlier trip. Cause unknown.
-- SPARQ scan the same day: score 83, one moderate issue, P0111, 74,951 miles, fuel 47%.
+- Scan with another app the same day: score 83, one moderate issue, P0111, 74,951 miles, fuel 47%.

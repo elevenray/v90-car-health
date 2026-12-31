@@ -132,7 +132,7 @@ function draw(){
  $('tabs').innerHTML=T.map((x,i)=>`<button role="tab" data-tab="${i}" aria-selected="${i==tab}">${x}</button>`).join('');
  $('link').innerHTML=s.ad?'<span class="ok">Adapter connected</span>':'<span class="off">No adapter</span>';
  $('view').innerHTML=V[tab]();
- $('src').textContent=s==S[0]?'Fuel, mileage and code P0111 come from your SPARQ screenshots. Tire pressures, voltage and temperatures are samples. The score uses this app\'s own rules, so it differs from SPARQ\'s 83.':'This scenario is made up to show how the app would react.'}
+ $('src').textContent=s==S[0]?'Fuel, mileage and code P0111 come from your scan. Tire pressures, voltage and temperatures are samples. The score uses this app\'s own rules, so it differs from the 83 the scanning app gave.':'This scenario is made up to show how the app would react.'}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-s],[data-tab],#scan');if(!b||b.disabled)return;
  if(b.id=='scan'){busy=1;draw();setTimeout(()=>{busy=0;draw()},1400);return}
  if(b.dataset.s){s=S[b.dataset.s];tab=0;busy=0}else tab=+b.dataset.tab;draw()});
