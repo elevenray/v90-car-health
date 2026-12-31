@@ -2,7 +2,7 @@
 
 **0. Logic. Done.** `src/Health.js` with tests.
 
-**1. An app that opens in the simulator.**
+**1. An app that opens in the simulator. Done.**
 Read sensus-kit's own instructions and license, then create the app from its template with the kit pinned as a submodule. Pick a PackageID that is free in the kit's `ids.md` and in the public app lists.
 Done when the app builds and its tests pass in the simulator.
 
@@ -12,6 +12,7 @@ Done when all five prototype scenarios are tested and screenshots match the layo
 
 **3. Real values from the unit.**
 Add tires, then doors, then range and fuel use, one at a time. Study sensus-glance for the calls and keep its MIT notice for any code used.
+The page shows `Samples.js` until then: real readings take its place, and "Sample data" goes only where a value is real.
 Add a page, "What this car gives", with each source's state and raw values.
 Done when a missing, odd-sized or crashing source shows "Not checked" in the simulator and the app stays open.
 

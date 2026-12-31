@@ -10,8 +10,7 @@ A read-only car health app for the center screen of a Volvo V90 Cross Country wi
 | Part | State |
 |---|---|
 | Scoring and diagnosis logic | Done, with automated tests on a computer |
-| Screen layout | A clickable prototype with sample data |
-| App for the head unit | In progress, simulator first |
+| App for the head unit | Four tabs and a home tile, with sample data only. Tested on a computer, not in a car |
 | Real readings from the car | Not started |
 | Fault codes through an OBD-II adapter | Not started |
 
@@ -52,12 +51,16 @@ You need [Node.js](https://nodejs.org) 20 or later for the tests. There are no p
 
 To see the layout, open `docs/prototype.html` in a browser and pick a scenario.
 
+To test the app's own pages, install [uv](https://docs.astral.sh/uv/), run `git submodule update --init` once, and then `make page`. It saves pictures in `build/test/page`. `make test` also builds the program and runs it in the simulator, which needs Linux. GitHub runs it for every push.
+
 ## What is in here
 
 | Path | Contents |
 |---|---|
-| `src/Health.js` | Scoring and diagnosis |
-| `tests/` | Tests for that logic |
+| `src/` | Scoring and diagnosis, and the sample data |
+| `qml/`, `icons/` | The pages and drawings of the app |
+| `kit/` | [sensus-kit](https://github.com/AYastrebov/sensus-kit), which builds and simulates the app |
+| `tests/` | Tests for the logic and the pages |
 | `docs/prototype.html` | The clickable layout |
 | `docs/PLAN.md` | The milestones and open questions |
 | `docs/FACTS.md` | What is known about the head unit, with sources |
