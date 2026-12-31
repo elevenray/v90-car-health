@@ -51,6 +51,7 @@ def page():
     def texts(): return [i for i in shown() if i.property('paintedWidth') is not None and i.property('text')]
 
     def tap(name):
+        p.view.grabWindow()         # Qt puts a grid's items in their places only when it draws: before that they lie on each other
         i = named(name)
         if not i: p.bad.append(f'nothing visible is named {name}'); return
         c = i.mapToScene(i.boundingRect().center())
