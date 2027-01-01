@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="280" height="280" viewBox="80 0 400 400">
+<!-- Our own drawing of a white estate car with grey trim, from above. Not traced from a picture; no badge and no name on it -->
+<defs><linearGradient id="g" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#d3dcdb"/><stop offset=".12" stop-color="#f6f9f8"/><stop offset=".7" stop-color="#e6edec"/><stop offset="1" stop-color="#aebfbf"/></linearGradient>
+<linearGradient id="w" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#2d6067"/><stop offset="1" stop-color="#0b2b30"/></linearGradient></defs>
+<path d="M280 6C326 6 353 20 359 56C364 92 363 120 363 200C363 290 364 332 357 367C351 391 322 396 280 396C238 396 209 391 203 367C196 332 197 290 197 200C197 120 196 92 201 56C207 20 234 6 280 6Z" fill="#59676a"/>
+<path d="M236 11Q280 3 324 11" fill="none" stroke="#e08a3c" stroke-width="3" stroke-linecap="round"/>
+<path d="M280 13C320 13 347 25 352 58C356 92 355 120 355 200C355 290 356 330 350 361C345 383 320 388 280 388C240 388 215 383 210 361C204 330 205 290 205 200C205 120 204 92 208 58C213 25 240 13 280 13Z" fill="url(#g)"/>
+<path d="M206 158l-20-8q-8 9 1 16l19 5zM354 158l20-8q8 9-1 16l-19 5z" fill="#e6edec"/>
+<path d="M233 34C229 62 227 96 226 132M327 34C331 62 333 96 334 132" stroke="#a9bdbd" stroke-width="2" fill="none"/>
+<path d="M221 146Q280 118 339 146L326 188Q280 173 234 188Z" fill="url(#w)"/>
+<path d="M234 190Q280 176 326 190L329 346Q280 354 231 346Z" fill="#d5dfde"/>
+<path d="M242 197Q280 187 318 197L318 292Q280 296 242 292Z" fill="url(#w)"/>
+<path d="M242 246H318" stroke="#d5dfde" stroke-width="3"/>
+<path d="M217 156L230 194L227 338L213 352Q209 250 217 156ZM343 156L330 194L333 338L347 352Q351 250 343 156Z" fill="#12383d"/>
+<path d="M211 246L229 246M331 246L349 246" stroke="#d5dfde" stroke-width="3"/>
+<path d="M234 194L231 342M326 194L329 342" stroke="#8fa2a3" stroke-width="4" stroke-linecap="round"/>
+<path d="M232 350Q280 358 328 350L333 372Q280 381 227 372Z" fill="url(#w)"/>
+<path d="M212 52Q217 31 238 25L242 33Q224 40 217 56ZM348 52Q343 31 322 25L318 33Q336 40 343 56Z" fill="#ffffff"/>
+<path d="M208 334L215 338L222 372L230 380Q214 378 210 362ZM352 334L345 338L338 372L330 380Q346 378 350 362Z" fill="#e2474c"/>
+</svg>

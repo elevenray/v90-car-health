@@ -20,4 +20,4 @@ Read `docs/PLAN.md` for the work and `docs/FACTS.md` for what is known about the
 - Use no Volvo logos or pictures.
 
 ## Commands
-`npm test` runs the logic tests. `make test` comes with milestone 1.
+`npm test` runs the logic tests. `make page` tests the pages on any computer with uv. `make test` also builds the program and runs the simulator: Linux only, so GitHub runs it on every push.

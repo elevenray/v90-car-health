@@ -10,6 +10,11 @@ These projects change almost daily. Check again before relying on a line here.
 - It also reports that one owner's read through the OBD port kept remote start off until the next drive.
 - In QML, an item inside a `MouseArea` can stop its clicks on the unit.
 
+## Where an app may draw (checked Dec 31, 2026)
+- Full screen is 748 x 856 at 10,56 of 768 x 1024. The status bar is above it, the climate controls are below it, from row 912.
+- CarPlay Full, SensusCarPlay and sensus-kit all use that place (github.com/nis057489/Sensus-CarPlay-Core, `core/carplay_core.h`). OpenIHU's CarPlay guide for the IHU 3.0 has 748 x 840 at 10,72, which ends at 912 too.
+- Ray's video of full screen CarPlay in this car agrees: its picture ends about 89 % down the screen, and the climate controls stay visible below.
+
 ## Toolkit
 - github.com/AYastrebov/sensus-kit has the view program, build, simulator and an app template. Needs clang, lld, llvm, make, uv.
 - Its root license is GPL-3.0, and some folders have their own license. Check each part before reuse or before making this repo public.
