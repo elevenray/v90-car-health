@@ -1,0 +1,26 @@
+# Puts the package of one tested run on the branch `beta`, where Homebrew can install it from: elevenray/v90-car-health@beta
+# It builds nothing. release/beta.json names the run and the checksum, and only a change of that file starts this: publish only what Ray has agreed to.
+name: Publish beta
+on:
+  push: { branches: ["milestone-*"], paths: [release/beta.json] }
+permissions: { contents: write, actions: read }
+concurrency: publish-beta
+jobs:
+  beta:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: The tested package, and no other
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          run=$(jq -r .run release/beta.json); commit=$(jq -r .commit release/beta.json); artifact=$(jq -r .artifact release/beta.json)
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run" --jq '.conclusion + " " + .head_sha' | tee found
+          test "$(cat found)" = "success $commit"
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$artifact/zip" > "$RUNNER_TEMP/package.zip"
+      - name: To the branch
+        run: |
+          git config user.name github-actions; git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+          if git fetch -q --depth 1 origin beta; then git worktree add -q -B beta "$RUNNER_TEMP/beta" FETCH_HEAD
+          else git worktree add -q --orphan -b beta "$RUNNER_TEMP/beta"; fi
+          python3 release/index.py "$RUNNER_TEMP/package.zip" "$RUNNER_TEMP/beta"
+          cd "$RUNNER_TEMP/beta" && git add -A && git commit -q -m "Package of run $(jq -r .run "$GITHUB_WORKSPACE/release/beta.json")" && git push origin beta
