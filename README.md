@@ -3,7 +3,7 @@
 A read-only car health app for the center screen of a Volvo V90 Cross Country with a Sensus head unit (IHU 3.2). It is meant to show what needs attention, how urgent it is, and what to check first, in plain language.
 
 > [!CAUTION]
-> This is an early, unofficial project. **There is nothing to install in a car yet, and none of it has been tried in one.** Unofficial software can damage a head unit.
+> This is an early, unofficial project. **No car has run it yet.** The branch `beta` holds the build for its first test, in one car. Unofficial software can damage a head unit.
 
 ## Status
 
@@ -67,6 +67,7 @@ To test the app's own pages, install [uv](https://docs.astral.sh/uv/), run `git 
 | `tests/` | Tests for the logic, the pages and the reading. `tests/car_sim.py` is GPL-3.0 and not part of the app |
 | `docs/prototype.html` | The clickable layout |
 | `docs/PLAN.md` | The milestones and open questions |
+| `release/` | Which tested build is on the branch `beta`, where Homebrew can install it |
 | `docs/CAR-TEST.md` | The steps of the first car test |
 | `docs/FACTS.md` | What is known about the head unit, with sources |
 

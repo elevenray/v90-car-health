@@ -6,13 +6,15 @@ It only reads, and does not start with the car. It can still fail: the calls it 
 
 ## Before
 - Parked outside or with the garage open, in P. Nobody drives until the test is over.
-- The FAT32 USB stick has the `.vbf` in the folder `V90`, not at the top: at the top, the car's own software update may offer it.
+- The unit has internet, such as a phone's hotspot.
+- A FAT32 USB stick is handy, but not needed: the app copies its log there.
 - Have a phone for photos.
 
 ## Install
-1. Put the stick in. Say no if the car itself offers a software update.
-2. Homebrew > **Repositories** > **Install from USB** > `V90` > **V90 Car Health** > install.
-3. Leave the stick in. The app's log copies itself there.
+1. In Homebrew's settings, **Update in the background** is off. Then no later version installs by itself.
+2. Homebrew > **Repositories** > **Add repository** > `elevenray/v90-car-health@beta`.
+3. Homebrew > **Apps** > **V90 Car Health**. It must say **0.1.0-beta**. Tap **Install**.
+4. Put the USB stick in, if you have one. Say no if the car itself offers a software update.
 
 ## Look
 1. **Opens.** Open V90 Car Health from the home screen. Does the tile show? Tap the square button for full screen.
@@ -24,7 +26,7 @@ It only reads, and does not start with the car. It can still fail: the calls it 
 7. **Tires.** On **Health**, compare each corner with the car's own tire display. If all four are nearly the same, the corners cannot be told apart this time.
 8. **Range.** Compare Log > **Range** with the driver display: miles, km, or neither?
 9. **CarPlay.** Open CarPlay for two minutes, then this app again. Do both still work?
-10. Wait 15 seconds, then take the stick out.
+10. With a stick in: wait 15 seconds, then take it out.
 
 | You open | The app says | | Tire | Car's display | App |
 |---|---|---|---|---|---|
