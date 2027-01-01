@@ -27,5 +27,5 @@ Choose the adapter only after checking it against this car.
 **6. Plain-language help.** Explain a code with an AI model. It gets codes and readings, never the VIN or position. The API key never goes on the head unit.
 
 ## Open questions
-- Does Ray want this repo private? Homebrew can only install from a public repository or from USB. The first beta is on the public branch `beta`.
+- Does Ray want this repo private? Homebrew can only install from a public repository or from USB. The first beta was on the public branch `beta` and was taken down the same day.
 - The scoring points and the tire limit are first guesses.

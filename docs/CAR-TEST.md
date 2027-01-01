@@ -4,6 +4,8 @@
 
 It only reads, and does not start with the car. It can still fail: the calls it makes have not been tried in this car, and the center screen went black once before the app existed. If anything below goes wrong, stop and go to "Take it off".
 
+> The build is no longer on Homebrew, so the install steps below do not work for now.
+
 ## Before
 - Parked outside or with the garage open, in P. Nobody drives until the test is over.
 - The unit has internet, such as a phone's hotspot.
