@@ -5,6 +5,8 @@ These projects change almost daily. Check again before relying on a line here.
 ## From one IHU 3.2, an XC40 (github.com/hex/sensus-glance, MIT code)
 - An app can read tire pressures, doors, windows, tailgate, range and fuel use. `host/sources.c` calls them, `host/decode.c` gives them meaning.
 - The byte meanings were first read in an IHU 3.0. Which tire or door is which corner is **not verified**.
+- The car does not say whether the range is miles or km, or which door number means shut. So the owner has to say once when all is shut.
+- The fuel use numbers are taken as tenths of a litre for 100 km. The first is most likely the last km, the second an average, but not the one on the driver display.
 - Fuel level in percent was not among the values we found. Range and fuel use were.
 - The same app reports that two IHU 3.2 owners saw the gateway close every connection from the unit. So no fault codes from the head unit alone.
 - It also reports that one owner's read through the OBD port kept remote start off until the next drive.

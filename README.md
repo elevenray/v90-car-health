@@ -3,15 +3,15 @@
 A read-only car health app for the center screen of a Volvo V90 Cross Country with a Sensus head unit (IHU 3.2). It is meant to show what needs attention, how urgent it is, and what to check first, in plain language.
 
 > [!CAUTION]
-> This is an early, unofficial project. **There is nothing to install in a car yet, and none of it has been tried in one.** Unofficial software can damage a head unit.
+> This is an early, unofficial project. A first beta ran parked in one car. It is no longer offered through Homebrew. Unofficial software can damage a head unit.
 
 ## Status
 
 | Part | State |
 |---|---|
 | Scoring and diagnosis logic | Done, with automated tests on a computer |
-| App for the head unit | Four tabs and a home tile, with sample data only. Tested on a computer, not in a car |
-| Real readings from the car | Not started |
+| App for the head unit | Four tabs and a home tile. Tested on a computer, not in a car |
+| Real readings from the car | Tires, doors, range and fuel use. Tested with a made-up car in a simulator, not in a real one |
 | Fault codes through an OBD-II adapter | Not started |
 
 ## What it will show
@@ -21,7 +21,9 @@ A read-only car health app for the center screen of a Volvo V90 Cross Country wi
 - **Score:** what took points off, and what was not checked
 - **Log:** recent scans and events
 
-Tires and doors are planned to come from the head unit itself. Fault codes are expected to need a separate OBD-II adapter, so without one the app gives no score.
+Tires, doors, range and fuel use come from the head unit itself. Which tire or door is at which corner is not confirmed yet, and the app says so. **Log > What this car gives** shows each source, its state and its raw numbers. The sample data can still be seen in full screen, and is always marked.
+
+Fault codes are expected to need a separate OBD-II adapter, so without one the app gives no score.
 
 ## How the score works
 
@@ -36,6 +38,7 @@ The logic can explain three codes so far: P0111, P0302 and P0562. The point valu
 
 ## Safety limits
 
+- The first time it asks the head unit for something, it leaves a note on disk. If that ends the app, the next start leaves that source out.
 - It only reads. It does not clear codes, change settings, or write to the car's modules.
 - It does not start with the car or run in the background.
 - It keeps the VIN, position, and passwords out of its logs.
@@ -60,9 +63,12 @@ To test the app's own pages, install [uv](https://docs.astral.sh/uv/), run `git 
 | `src/` | Scoring and diagnosis, and the sample data |
 | `qml/`, `icons/` | The pages and drawings of the app |
 | `kit/` | [sensus-kit](https://github.com/AYastrebov/sensus-kit), which builds and simulates the app |
-| `tests/` | Tests for the logic and the pages |
+| `host/` | The part that reads the car |
+| `tests/` | Tests for the logic, the pages and the reading. `tests/car_sim.py` is GPL-3.0 and not part of the app |
 | `docs/prototype.html` | The clickable layout |
 | `docs/PLAN.md` | The milestones and open questions |
+| `release/` | The first beta's run and checksum, and the script that made its Homebrew index. Nothing is published now |
+| `docs/CAR-TEST.md` | The steps of the first car test |
 | `docs/FACTS.md` | What is known about the head unit, with sources |
 
 Not affiliated with or endorsed by Volvo.

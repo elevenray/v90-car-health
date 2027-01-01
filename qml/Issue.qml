@@ -26,7 +26,7 @@ Rectangle {
             Words { text: "Readings behind it"; font.pixelSize: 28 }
             Repeater { model: card.readings; Entry { width: words.width; name: modelData[0]; value: modelData[1] } }
             Item { width: 1; height: 8 }
-            Text { text: "Sample readings"; color: "#a9c6c6"; font.pixelSize: 20 }
+            Text { visible: !card.page.real; text: "Sample readings"; color: "#a9c6c6"; font.pixelSize: 20 }
         }
         Column {
             width: parent.width; spacing: 4; visible: issue.causes.length > 0
