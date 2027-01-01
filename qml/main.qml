@@ -19,16 +19,48 @@ Item {
     property int banner: 0                  // the height above the place where the unit takes the touches: room for a title
     property int full: 0
     signal wantsFullScreen()
+    signal allShut()                        // the owner says that all doors, windows and the roof are shut: host/page.def
+
+    // what the program has read from the car: host/app.c. -1 and "" are not known
+    property int tire1: -1
+    property int tire2: -1
+    property int tire3: -1
+    property int tire4: -1
+    property int partsState: 0              // 0 the car gives no doors, 1 it is not known how they look when shut, 2 known
+    property int partsSeen: 0
+    property int partsOpen: 0
+    property int range: -1
+    property int fuelLast: -1
+    property int fuelAverage: -1
+    property string tiresSays: "Waiting"
+    property string doorsSays: "Waiting"
+    property string rangeSays: "Waiting"
+    property string fuelSays: "Waiting"
+    property string tiresRaw: ""
+    property string doorsRaw: ""
+    property string rangeRaw: ""
+    property string fuelRaw: ""
+    property string shutSays: ""
 
     // The unit's climate controls begin at 912, and its status bar ends at 56: docs/FACTS.md. The unit gives a place between them.
     // Should it ever give a larger one, the page still draws nothing and takes no touch there.
     property int roomTop: Math.max(placeY, 56)
     property int roomHeight: Math.max(0, Math.min(placeY + placeHeight, 912) - roomTop)
 
-    // Nothing is read from the car yet: every page says "Sample data"
-    property int scenario: 0
-    property var sample: Samples.SAMPLES[scenario]
-    property var result: Health.assess(sample.reading)
+    // The car's own values and the samples are never mixed: -1 is the car, and all it does not give says "Not checked"
+    property int scenario: -1
+    property bool real: scenario < 0
+    property var sample: Samples.SAMPLES[Math.max(0, scenario)]
+    property var car: ({ tires: [tire1, tire2, tire3, tire4], seen: partsSeen, open: partsOpen, range: range, fuelLast: fuelLast, fuelAverage: fuelAverage })
+    property var result: Health.assess(real ? Health.fromCar(car) : sample.reading)
+    property var log: real ? [] : sample.log
+    property var now: real ? Health.nowLines(car) : sample.now
+    property var sources: [
+        { name: "Tires", says: tiresSays, raw: tiresRaw, value: Health.tiresText(Health.assess(Health.fromCar(car)).tires) },
+        { name: "Doors", says: doorsSays, raw: doorsRaw, value: partsState === 1 ? "Not checked until you save them shut, below" : Health.partsText(Health.openParts(partsSeen, partsOpen, 0, 5)) },
+        { name: "Range", says: rangeSays, raw: rangeRaw, value: Health.rangeText(range) },
+        { name: "Fuel use", says: fuelSays, raw: fuelRaw, value: "Latest: " + Health.mpg(fuelLast) + ". Average: " + Health.mpg(fuelAverage) }
+    ]
     property string level: Health.level(result)
     property string headline: Health.headline(result)
     property string subline: Health.subline(result)
@@ -42,12 +74,16 @@ Item {
         return all.indexOf("bad") >= 0 ? "bad" : all.indexOf("warn") >= 0 ? "warn" : all.indexOf("off") >= 0 ? "off" : "ok"
     }
 
-    property int tab: 0
+    property int tab: 0                     // 4 is "What this car gives", behind Log
     property bool busy: false
     function scan() { busy = true; reading.restart() }
-    function evidence(id) { return sample.evidence[id] || [] }
+    function evidence(id) {
+        if (!real) return sample.evidence[id] || []
+        var t = /^tire(\d)$/.exec(id)
+        return t ? [["Now", result.tires[t[1]].psi + " psi"]] : []
+    }
     function tint(state) { return state === "bad" ? "#ff5a5f" : state === "warn" ? "#ff7a3d" : state === "ok" ? "#7fe0b2" : "#7d9b9d" }
-    function nextSample() { busy = false; reading.stop(); scenario = (scenario + 1) % Samples.SAMPLES.length }
+    function nextSample() { busy = false; reading.stop(); scenario = scenario + 1 < Samples.SAMPLES.length ? scenario + 1 : -1 }
     Timer { id: reading; interval: 1400; onTriggered: root.busy = false }
 
     // the open tile's banner
@@ -88,7 +124,6 @@ Item {
                 Entry { width: parent.width; name: "Tires"; value: Health.stateText("Tires", root.result.systems.Tires); valueColor: root.tint(root.result.systems.Tires) }
                 Entry { width: parent.width; name: "Doors"; value: Health.stateText("Doors", root.result.systems.Doors); valueColor: root.tint(root.result.systems.Doors) }
             }
-            Text { x: 28; anchors.bottom: parent.bottom; anchors.bottomMargin: 26; text: "Sample data, not your car"; color: "#a9c6c6"; font.pixelSize: 22 }
             Button {
                 objectName: "fullScreen"
                 x: parent.width - width - 24; y: parent.height - height - 10
@@ -112,7 +147,7 @@ Item {
                 }
                 Rectangle {
                     anchors.centerIn: parent; width: 280; height: 44; radius: 22; color: "#17474d"
-                    Text { objectName: "sampleName"; anchors.centerIn: parent; text: "Sample data: " + root.sample.name; color: "#f3f8f6"; font.pixelSize: 20 }
+                    Text { objectName: "sampleName"; anchors.centerIn: parent; text: root.real ? "Your car · tap for samples" : "Sample data: " + root.sample.name; color: "#f3f8f6"; font.pixelSize: 20 }
                 }
                 MouseArea { objectName: "nextSample"; anchors.centerIn: parent; width: 280; height: 56; onClicked: root.nextSample() }
             }
@@ -124,6 +159,7 @@ Item {
                 IssuesTab { id: issuesTab; anchors.fill: parent; anchors.topMargin: 10; page: root; visible: root.tab === 1 }
                 ScoreTab { id: scoreTab; anchors.fill: parent; page: root; visible: root.tab === 2 }
                 LogTab { id: logTab; anchors.fill: parent; anchors.topMargin: 10; page: root; visible: root.tab === 3 }
+                GivesTab { id: givesTab; anchors.fill: parent; anchors.topMargin: 10; page: root; visible: root.tab === 4 }
             }
             Rectangle {
                 id: tabs
@@ -134,14 +170,17 @@ Item {
                     model: ["Health", "Issues", "Score", "Log"]
                     Item {
                         x: index * tabs.width / 4; width: tabs.width / 4; height: tabs.height
-                        Rectangle { visible: root.tab === index; width: parent.width; height: 5; color: "#ff7a3d" }
-                        Text { anchors.centerIn: parent; text: modelData; color: root.tab === index || touch.pressed ? "#f3f8f6" : "#a9c6c6"; font.pixelSize: 26 }
+                        property bool here: root.tab === index || root.tab === 4 && index === 3
+                        Rectangle { visible: parent.here; width: parent.width; height: 5; color: "#ff7a3d" }
+                        Text { anchors.centerIn: parent; text: modelData; color: parent.here || touch.pressed ? "#f3f8f6" : "#a9c6c6"; font.pixelSize: 26 }
                         MouseArea { id: touch; objectName: "tab " + modelData; anchors.fill: parent; onClicked: root.tab = index }
                     }
                 }
             }
         }
     }
-    onTabChanged: { issuesTab.toTop(); scoreTab.toTop(); logTab.toTop() }
-    onScenarioChanged: { issuesTab.toTop(); scoreTab.toTop(); logTab.toTop() }
+    function toTop() { issuesTab.toTop(); scoreTab.toTop(); logTab.toTop(); givesTab.toTop() }
+    onTabChanged: toTop()
+    onScenarioChanged: toTop()
+    onFullChanged: if (!full) { busy = false; reading.stop(); scenario = -1 }       // the tile is always about the car
 }

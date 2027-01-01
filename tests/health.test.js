@@ -79,3 +79,28 @@ test('src/ is ES5, which is all the unit takes', () => {
     eq.doesNotMatch(code, /=>|`|\.\.\.|\b(let|const|class)\b/, f);
   }
 });
+
+const car = over => Object.assign({ tires: [2475, 2475, 2400, 2400], seen: 511, open: 0, range: 412, fuelLast: 90, fuelAverage: 97 }, over);
+const doors = over => H.stateText('Doors', assess(H.fromCar(car(over))).systems.Doors);
+test('doors from the car: closed only if all five are seen shut; an open one counts even if another is not seen', () => {
+  eq.deepEqual([doors(), doors({ seen: 0 }), doors({ seen: 510 }), doors({ seen: 31 }), doors({ open: 16 }), doors({ seen: 2, open: 2 })],
+    ['Closed', 'Not checked', 'Not checked', 'Closed', 'Open', 'Open']);
+});
+test('a window or the roof is no door', () => {
+  eq.equal(doors({ open: 1 << 6 }), 'Closed');
+  const now = Object.fromEntries(H.nowLines(car({ open: 1 << 4 | 1 << 6 })));
+  eq.deepEqual([now['Doors and tailgate'], now.Windows, now.Roof], ['Tailgate open', 'Window 2 open', 'Not checked']);
+});
+test('the car alone: no score, nothing healthy that was not read, -1 is not checked', () => {
+  const a = assess(H.fromCar(car())), none = assess(H.fromCar({ tires: [-1, -1, -1, -1], seen: 0, open: 0, range: -1, fuelLast: -1, fuelAverage: -1 }));
+  eq.equal(a.score, null); eq.equal(a.checked, 2); eq.equal(none.checked, 0); eq.equal(H.level(none), 'off');
+  for (const l of H.nowLines({ seen: 0, open: 0, range: -1, fuelLast: -1, fuelAverage: -1 })) eq.equal(l[1], 'Not checked', l[0]);
+});
+test('a low tire of the car does not claim a corner as sure', () => {
+  const i = assess(H.fromCar(car({ tires: [2475, 1860, 2400, 2400] }))).issues[0];
+  eq.equal(i.name, 'A tire is low, 27 psi'); eq.match(i.first[0], /all four.*not confirmed/);
+});
+test('fuel use, range and tires in words', () => {
+  eq.deepEqual([H.mpg(97), H.mpg(0), H.mpg(-1), H.rangeText(412), H.rangeText(0)], ['24 mpg', 'Not checked', 'Not checked', '412 (miles or km not known)', 'Not checked']);
+  eq.deepEqual([H.tiresText(assess(H.fromCar(car())).tires), H.tiresText(assess(null).tires)], ['36, 36, 35, 35 psi', 'Not checked']);
+});

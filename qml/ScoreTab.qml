@@ -18,5 +18,6 @@ Scroll {
         Words { text: "Not checked"; font.pixelSize: 28 }
         Words { objectName: "unchecked"; text: tab.page.result.unchecked.join(", ") }
         Words { text: "These never count as healthy." + (tab.scored ? " A basic adapter can't read most of them on this car." : " Most of them need the adapter."); color: "#a9c6c6" }
+        Words { visible: tab.page.real && tab.page.partsState === 1; text: "For the doors, open Log, then What this car gives."; color: "#a9c6c6" }
     }
 }

@@ -1,4 +1,4 @@
-// Made-up readings: the five scenarios of docs/prototype.html. The app shows them until it reads the car, and says "Sample data" on every page.
+// Made-up readings: the five scenarios of docs/prototype.html. The app shows them in full screen when asked, and says "Sample data" on every page.
 // ES5 only, as Health.js.
 
 var EVENTS = [["Center screen working again", "Today, 1:51 PM"], ["Center screen went black", "Today, 1:19 PM"]];
