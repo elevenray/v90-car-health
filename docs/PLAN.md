@@ -17,6 +17,7 @@ Add a page, "What this car gives", with each source's state and raw values.
 Done when a missing, odd-sized or crashing source shows "Not checked" in the simulator and the app stays open.
 
 **4. First car test, parked, 10 minutes.**
+The steps and the exact build are in `CAR-TEST.md`.
 Ray first looks that the climate controls stay visible and still work in full screen. Then Ray opens Log, "What this car gives", and takes a photo of it. With everything shut, Ray taps "All is shut now". Then Ray compares each tire with the car's own display and opens each door in turn. Fix the corner order from that, and the unit of the range. Then watch for blackouts for a week.
 
 **5. Fault codes through an adapter.**

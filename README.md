@@ -67,6 +67,7 @@ To test the app's own pages, install [uv](https://docs.astral.sh/uv/), run `git 
 | `tests/` | Tests for the logic, the pages and the reading. `tests/car_sim.py` is GPL-3.0 and not part of the app |
 | `docs/prototype.html` | The clickable layout |
 | `docs/PLAN.md` | The milestones and open questions |
+| `docs/CAR-TEST.md` | The steps of the first car test |
 | `docs/FACTS.md` | What is known about the head unit, with sources |
 
 Not affiliated with or endorsed by Volvo.
