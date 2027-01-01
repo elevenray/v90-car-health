@@ -30,13 +30,18 @@ class CarSim(T.TileSim):
     def raw(self, source):
         if source not in self.asked_first:
             self.asked_first.add(source)
-            marks = sorted(p.name for p in self.path(self.package + 'data').glob('asking-*'))
+            marks = sorted(p.name for p in (Path(self.o.root) / f'HDD3/Qt/0x{self.o.id:08X}/data').glob('asking-*'))
             print(f'sim: {source} is asked first, under {" ".join(marks) or "no mark"}', flush=True)
         if source in self.own.ends: print(f'sim: {source} ends the app', flush=True); os._exit(0)
         now = dict(self.own.raw)
         for t, s, v in sorted(self.own.then):
             if t <= self.now(): now[s] = v
         return now.get(source, GOOD[source])
+
+    def q_setProperty_QObject(self, o, name, v, *_):
+        """the kit prints texts only; the tests want the numbers too"""
+        if v not in self.texts: print(f'sim: main.qml gets {self.cstr(name).decode()} {struct.unpack("<i", self.rd(v, 4))[0]}', flush=True)
+        return super().q_setProperty_QObject(o, name, v)
 
     def GetProcAddressW(self, mod, name, *_):
         if any(t in self.wstr(name) for t in self.own.lacks): return self.no(127)
